@@ -2,6 +2,8 @@
 source appears here when it is added there: give it a `summary`, optionally `collections` ({name, period, text}) and a `link` ({text, url})."""
  
 import html
+
+REPO_URL = "https://github.com/Kansallisarkisto-AI/ra-naf-mcp"
  
 CSS = """
 :root{--bg:#fbfaf7;--fg:#1d2024;--muted:#5d646d;--line:#dcd8cf;--card:#fff;--accent:#1f4e79;--code:#efece5}
@@ -73,7 +75,8 @@ def render_home(entries: list[dict], endpoint: str) -> str:
 
 <p class="note">The texts are machine-recognised (handwriting and print recognition), so they contain errors. Check quotations and names
 against the archive's own page images before relying on them.</p>
-<footer>The two archives work differently: search syntax, languages and link rules are each archive's own.</footer>
+<footer><p>The two archives work differently: search syntax, languages and link rules are each archive's own.</p>
+<p>Source code and documentation: <a href="{e(REPO_URL, quote=True)}" target="_blank" rel="noopener noreferrer">{e(REPO_URL.removeprefix("https://"))}</a> ↗ (Apache-2.0)</p></footer>
 </main>
 <script>
 document.getElementById('copy').onclick=function(){{var b=this;navigator.clipboard.writeText(document.getElementById('addr').textContent).then(function(){{b.textContent='Copied';setTimeout(function(){{b.textContent='Copy'}},1500)}}).catch(function(){{}})}}

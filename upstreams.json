@@ -48,7 +48,7 @@
     },
     "summary": "The Swedish National Archives' own MCP server: AI-transcribed court records, a catalogue of over two million records, medieval charters, church records and more. Its tools are available here with the prefix ra_.",
     "link": {
-      "text": "Available data sourcees are listed on Riksarkivet's MCP server on Hugging Face",
+      "text": "Available data sources are listed on Riksarkivet's MCP server on Hugging Face",
       "url": "https://huggingface.co/spaces/Riksarkivet/ra-mcp"
     }
   }

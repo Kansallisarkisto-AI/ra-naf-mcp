@@ -107,3 +107,4 @@ def test_home_page_lists_sources_and_escapes():
     assert 'href="https://huggingface.co/spaces/Riksarkivet/ra-mcp"' in page
     assert 'target="_blank"' in page  # the Space shows this page in a frame, and huggingface.co refuses to load inside one
     assert "javascript:" not in page  # only https links are rendered
+    assert 'href="https://github.com/Kansallisarkisto-AI/ra-naf-mcp" target="_blank"' in page  # the code link, at the end
