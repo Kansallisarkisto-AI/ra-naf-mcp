@@ -1,46 +1,67 @@
----
-title: RA-NAF meta-server
-emoji: 🗂️
-colorFrom: blue
-colorTo: gray
-sdk: docker
-app_port: 7860
-pinned: false
----
+# RA-NAF meta-MCP
 
-# RA-NAF meta-server
+An [MCP](https://modelcontextprotocol.io/) server that gives AI assistants one entry point to the **Swedish National Archives
+(Riksarkivet, RA)** and the **National Archives of Finland (Kansallisarkisto, NAF)**. It forwards to the two archives' own MCP servers
+and puts each archive's tools under its own prefix (`ra_`, `ka_`). It has no data or search logic of its own: one tool,
+`list_sources`, plus the tools of the configured servers. The upstream servers keep running at their own addresses and can still be
+connected directly.
 
-A thin MCP server that gives one entry point to the Swedish National Archives (Riksarkivet, RA) and the National Archives of Finland (Kansallisarkisto, NAF) by forwarding to their MCP servers, each under its own tool-name prefix (`ra_`, `ka_`). It has no data or search logic of its
-own: one tool, `list_sources`, plus whatever the configured servers offer. The upstream servers keep running at their own addresses,
-so they can still be connected directly.
+## Use it
+
+|  |  |
+|---|---|
+| **MCP address** | `https://kansallisarkisto-ra-naf-mcp.hf.space/ra-naf-mcp` (no trailing slash) |
+| **Hugging Face Space** | https://huggingface.co/spaces/Kansallisarkisto/RA-NAF-MCP |
+| **Transport** | streamable HTTP |
+
+Add the address as a custom MCP connector (by URL) in an AI client such as Claude or Mistral Vibe. Opening the address' root in a
+browser shows a page describing the sources.
+
+## Data sources
+
+- **Kansallisarkisto (Finland):** machine-transcribed records, searchable in full text. Diplomatarium Fennicum (medieval charters,
+  859–1530), voudintilit (bailiff accounts, 1539–1635), tuomiokirjat (lower-court records, 1610–1931), perukirjat (estate
+  inventories, 18th–20th century) and Orthodox church records (18th–20th century). Served by the
+  Kansallisarkisto content-search (Sisältöhaku) MCP server.
+- **Riksarkivet (Sweden):** the Swedish National Archives' own MCP server, with AI-transcribed court records, a catalogue of over two
+  million records, medieval charters, church records and more:
+  [Riksarkivet/ra-mcp on Hugging Face](https://huggingface.co/spaces/Riksarkivet/ra-mcp).
+
+The texts are machine-recognised, so they contain errors; quotations and names should be checked against the archives' page images.
 
 ## Configure
 
-Everything is in `upstreams.json`, one entry per server (fields are described at the top of `meta.py`):
+Everything is in `upstreams.json`, one entry per server (the fields are described at the top of `meta.py`):
 
 - `namespace`: tool prefix (`ka` + `df_search` = `ka_df_search`)
 - `url`: the upstream's MCP address
 - `title`, `description`: shown to the model (`list_sources` and the server instructions)
+- `label`: put in front of each of that source's tool descriptions, e.g. `[Finland, Kansallisarkisto]`
+- `tool_notes`: a sentence added to one tool's description, e.g. pointing to the other archive's equivalent
+- `summary`, `collections`, `link`: shown on the page opened in a browser, not to the model
 - `enabled`: `false` keeps the entry but does not serve it
-- `include_tools` / `exclude_tools`: show a curated subset of an upstream's tools. Keep the list short: the model reads every tool
-  description on every turn.
+- `include_tools` / `exclude_tools`: show a subset of an upstream's tools. The model reads every tool description on every turn, so a
+  short list helps
 
 **To add a server:** add an entry and restart. No code changes.
 
-## Run
+## Run locally
 
     pip install -r requirements.txt
-    python main.py                      # http://localhost:7860/ra-naf-mcp   (PORT, MCP_PATH override)
+    python main.py            # http://localhost:7860/ra-naf-mcp   (PORT and MCP_PATH override)
     pytest tests
 
-`/health` answers at the root. The endpoint is `/ra-naf-mcp`. Requests are logged one JSON line each by `usage_log.py` (the same privacy-by-design logger as the
-Kansallisarkisto server: no arguments, no IPs; `USAGE_LOG=0` turns it off). The tool name in the log is the prefixed one, so usage
-per archive can be counted.
+`/health` answers at the root. Check a running server with `python scripts/check_space.py <address>`, which lists the tools per
+source.
 
-## Things to know
+## Logging and privacy
 
-- The meta-server is a dependency chain: if an upstream is down its tools fail, and search terms are passed on to it, so that
-  server's own logging and privacy rules apply to them.
-- Each archive has its own search syntax and link rules (Elasticsearch syntax and Astia links on the Finnish side, Solr and
-  Riksarkivet viewer links on the Swedish side). The instructions tell the model not to mix them; keep each source's description
-  specific.
+One JSON line per MCP request goes to standard output (`usage_log.py`): time, event, tool name, client name and version, user agent,
+a hashed session id, session age, status, duration and response size. It does **not** log search terms or other arguments, IP addresses
+or response content, and only a fixed list of fields can be logged. `USAGE_LOG=0` turns it off.
+
+The meta-server passes search terms on to the upstream servers, so each upstream's own logging and privacy rules apply to them.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).

@@ -1,0 +1,51 @@
+name: Test and deploy to Hugging Face
+
+# Tests run on every push and pull request. A push to main (or a manual run) also uploads the project to the Hugging Face Space.
+# Needs, in the repository settings:  secret HF_TOKEN (a token with write access to the Space)  and  variable HF_SPACE (e.g. OWNER/RA-NAF-MCP).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt pytest
+      - run: pytest -q tests
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_SPACE: ${{ vars.HF_SPACE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the settings
+        run: |
+          test -n "$HF_TOKEN" || { echo "Secret HF_TOKEN is not set"; exit 1; }
+          test -n "$HF_SPACE" || { echo "Variable HF_SPACE is not set"; exit 1; }
+      - run: pip install -U "huggingface_hub[cli]"
+      - name: Upload the code
+        run: >
+          hf upload "$HF_SPACE" . . --repo-type space
+          --commit-message "Deploy from GitHub ${GITHUB_SHA::7}"
+          --exclude "README.md" --exclude "hf/*" --exclude "tests/*" --exclude "scripts/*" --exclude ".github/*"
+          --exclude "__pycache__/*" --exclude "*.zip" --exclude ".pytest_cache/*" --exclude "docker-compose.yaml" --exclude ".gitignore"
+      - name: Upload the Space's own README
+        run: hf upload "$HF_SPACE" hf/README.md README.md --repo-type space --commit-message "Deploy README from GitHub ${GITHUB_SHA::7}"
