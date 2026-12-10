@@ -1,0 +1,55 @@
+[
+  {
+    "namespace": "ka",
+    "title": "Kansallisarkisto, National Archives of Finland (NAF)",
+    "description": "Full-text search of machine-transcribed Finnish records: medieval charters (Diplomatarium Fennicum), bailiff accounts, lower-court records, estate inventories and Orthodox church records. Elasticsearch keyword syntax; text in the language and spelling of its time (Latin, German, Swedish, Russian, Finnish).",
+    "url": "https://sisaltohaku.demo.kansallisarkisto.fi/mcp/",
+    "label": "Finland, Kansallisarkisto",
+    "tool_notes": {
+      "tuomiokirjat_search": "Finnish court records only; Swedish court records are searched with ra_search_transcribed."
+    },
+    "summary": "Machine-transcribed Finnish archival records, searchable in full text. The text is in the language and spelling of its time: Latin, German, Swedish, Russian and Finnish.",
+    "collections": [
+      {
+        "name": "Diplomatarium Fennicum",
+        "period": "859–1530",
+        "text": "Medieval charters and letters concerning Finland."
+      },
+      {
+        "name": "Voudintilit",
+        "period": "1539–1635",
+        "text": "Accounts of the Swedish crown's bailiffs for Häme and Satakunta."
+      },
+      {
+        "name": "Tuomiokirjat",
+        "period": "1610–1931",
+        "text": "Records of Finnish lower courts: town courts, district courts and later court districts."
+      },
+      {
+        "name": "Perukirjat",
+        "period": "18th–20th century",
+        "text": "Estate inventories filed with the lower courts."
+      },
+      {
+        "name": "Ortodoksiset kirkonkirjat",
+        "period": "18th–20th century",
+        "text": "Orthodox church records: communion books, registers of births, marriages and deaths, migration lists and more."
+      }
+    ]
+  },
+  {
+    "namespace": "ra",
+    "title": "Riksarkivet, Swedish National Archives (RA)",
+    "description": "Swedish records. About 1.6M AI-transcribed pages of 17th–18th century court records (hovrätt, trolldomskommissionen, poliskammare, magistrat), full page transcriptions with links to the images, and a catalogue of 2M+ records searchable by name and place. Church records, estate inventories and military records are catalogued but mostly not transcribed. Also dataset tools: medieval charters (SDHK, MPO), church records (DDS: births, marriages, deaths), local court records (Västra härad, Medelstad), the biographical lexicon (SBL), seamen's house records, place names (Rosenberg, TORA) and more, plus archive guides and image viewers. Search syntax (search_transcribed): space-separated words must all appear; * wildcards and ~ fuzzy (stockholn~1); no AND/OR/NOT; quoted phrases return nothing on the transcribed text. Link rules are Riksarkivet's own, as its tools describe them.",
+    "url": "https://riksarkivet-ra-mcp.hf.space/mcp",
+    "label": "Sweden, Riksarkivet",
+    "tool_notes": {
+      "search_transcribed": "Swedish court records only; Finnish court records are searched with ka_tuomiokirjat_search."
+    },
+    "summary": "The Swedish National Archives' own MCP server: AI-transcribed court records, a catalogue of over two million records, medieval charters, church records and more. Its tools are available here with the prefix ra_.",
+    "link": {
+      "text": "Available data sourcees are listed on Riksarkivet's MCP server on Hugging Face",
+      "url": "https://huggingface.co/spaces/Riksarkivet/ra-mcp"
+    }
+  }
+]

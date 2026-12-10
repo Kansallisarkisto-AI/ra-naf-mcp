@@ -1,0 +1,9 @@
+# For running the same image elsewhere (for example on the EC2 host). On Hugging Face this file is not used.
+services:
+  mcp-meta:
+    build: .
+    ports:
+      - "4300:7860"
+    environment:
+      MCP_PATH: /ra-naf-mcp
+    restart: unless-stopped
