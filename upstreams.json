@@ -3,7 +3,7 @@
     "namespace": "ka",
     "title": "Kansallisarkisto, National Archives of Finland (NAF)",
     "description": "Full-text search of machine-transcribed Finnish records: medieval charters (Diplomatarium Fennicum), bailiff accounts, lower-court records, estate inventories and Orthodox church records. Elasticsearch keyword syntax; text in the language and spelling of its time (Latin, German, Swedish, Russian, Finnish).",
-    "url": "https://sisaltohaku.demo.kansallisarkisto.fi/mcp/",
+    "url": "https://sisaltohaku.demo.kansallisarkisto.fi/mcp-test/",
     "label": "Finland, Kansallisarkisto",
     "tool_notes": {
       "tuomiokirjat_search": "Finnish court records only; Swedish court records are searched with ra_search_transcribed."
